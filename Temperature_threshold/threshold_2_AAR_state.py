@@ -848,6 +848,34 @@ for state in state_order:
         (group["WYA_Anomaly"] > upper_bound)
     ].copy()
 
+        # Print outlier years separately for Low AAR
+    if state == "Low AAR (<0.3)":
+
+        upper_outliers = group[
+            group["WYA_Anomaly"] > upper_bound
+        ]
+
+        lower_outliers = group[
+            group["WYA_Anomaly"] < lower_bound
+        ]
+
+        print("\nLOW AAR OUTLIERS:")
+        print("\nAbove upper bound:")
+        print(
+            upper_outliers[
+                ["Year", "WYA_Anomaly"]
+            ].to_string(index=False)
+        )
+
+        print("\nBelow lower bound:")
+        print(
+            lower_outliers[
+                ["Year", "WYA_Anomaly"]
+            ].to_string(index=False)
+        )
+
+        print(f"\nTotal Low AAR outliers: {len(outliers)}")
+
     print(f"\n{state}")
     print(f"Q1 = {Q1:.3f} °C")
     print(f"Q3 = {Q3:.3f} °C")
@@ -875,12 +903,14 @@ for state in state_order:
             ].to_string(index=False)
         )
 
+
 box = ax.boxplot(
     wya_anomaly_box_data,
     tick_labels=wya_labels,
     patch_artist=True,
     widths=0.55,
     showmeans=True,
+    showfliers=False,
     meanprops={
         "marker": "D",
         "markerfacecolor": "black",
@@ -888,7 +918,6 @@ box = ax.boxplot(
         "markersize": 6
     }
 )
-
 
 # Box colors
 for patch, color in zip(
@@ -898,29 +927,81 @@ for patch, color in zip(
     patch.set_facecolor(color)
     patch.set_alpha(0.7)
 
-
+# ============================================================
 # Individual points
+# Normal observations = filled circles
+# Outliers = hollow circles
+# ============================================================
+
 np.random.seed(42)
 
-for i, group in enumerate(
-    wya_anomaly_box_data,
-    start=1
-):
+for i, state in enumerate(state_order, start=1):
 
-    jitter = np.random.normal(
-        0,
-        0.04,
-        size=len(group)
+    group_data = merged.loc[
+        merged["AAR_State"] == state,
+        ["Year", "WYA_Anomaly"]
+    ].dropna().reset_index(drop=True)
+
+    values = group_data["WYA_Anomaly"].to_numpy()
+
+    # Calculate outlier boundaries using 1.5 × IQR
+    Q1 = np.percentile(values, 25)
+    Q3 = np.percentile(values, 75)
+    IQR = Q3 - Q1
+
+    lower_bound = Q1 - 1.5 * IQR
+    upper_bound = Q3 + 1.5 * IQR
+
+    # Identify normal observations and outliers
+    normal_mask = (
+        (values >= lower_bound) &
+        (values <= upper_bound)
     )
 
+    outlier_mask = ~normal_mask
+
+    # Jitter positions
+    jitter = np.random.normal(0, 0.04, len(values))
+    x = np.full(len(values), i) + jitter
+
+    # Normal observations: filled black circles
     ax.scatter(
-        np.full(len(group), i) + jitter,
-        group,
+        x[normal_mask],
+        values[normal_mask],
         color="black",
         alpha=0.6,
         s=35,
         zorder=3
     )
+
+    # Outliers: hollow circles
+    ax.scatter(
+        x[outlier_mask],
+        values[outlier_mask],
+        facecolors="none",
+        edgecolors="black",
+        linewidths=1.0,
+        s=35,
+        zorder=5
+    )
+
+    # Annotate outliers with their years
+    outlier_years = group_data.loc[outlier_mask, "Year"]
+
+    for x_pos, y_pos, year in zip(
+        x[outlier_mask],
+        values[outlier_mask],
+        outlier_years
+    ):
+        ax.annotate(
+            str(year),
+            (x_pos, y_pos),
+            xytext=(0, -15),          # offset from the point
+            textcoords="offset points",
+            fontsize=9,
+            ha="center",
+            va="bottom"
+        )
 
 
 # Zero anomaly reference line
