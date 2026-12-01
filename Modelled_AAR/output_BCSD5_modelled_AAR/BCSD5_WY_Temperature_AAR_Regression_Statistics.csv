@@ -1,0 +1,2 @@
+Predictor,N,Slope,Intercept,r,R_squared,p_value,Slope_SE,RMSE,Bias_Model_minus_Measured,PRISM_1991_2020_WY_baseline_C,Calibration_period_start,Calibration_period_end
+BCSD5 calibrated ensemble-mean WY temperature anomaly,41,-0.07585002924926577,0.37550901770820405,-0.2002996532354523,0.04011995108624243,0.20924239868954517,0.059408930500826095,0.13990827236201034,-2.6401645097793356e-17,0.7447222222222223,1985,2026
