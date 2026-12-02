@@ -437,8 +437,8 @@ def add_comparison_statistics(ax, years, prism_values, bcsd5_values):
     )
 
     ax.text(
-        0.99, 0.98, top_text, transform=ax.transAxes,
-        ha="right", va="top", fontsize=10,
+        0.01, 0.98, top_text, transform=ax.transAxes,
+        ha="left", va="top", fontsize=10,
         bbox=dict(boxstyle="round", facecolor="white", edgecolor="gray", alpha=0.9)
     )
     ax.text(
@@ -513,7 +513,7 @@ plt.axhline(
     linewidth=1
 )
 
-plt.xlabel("Water Year", fontsize=12)
+plt.xlabel("Water Year", fontsize=14)
 
 plt.ylabel(
     "Temperature Anomaly (°C)",
@@ -548,8 +548,8 @@ plt.show()
 
 
 # ============================================================
-# 14B. PLOT PRISM VS BCSD5 HISTORICAL ANOMALIES SEPARATELY
-#      FOR EACH RCP
+# 14B. PLOT PRISM VS BCSD5 HISTORICAL ANOMALIES BY RCP
+#      COMBINED INTO ONE 4-PANEL FIGURE
 # ============================================================
 
 # Identify RCP for each projection using the projection names
@@ -572,11 +572,25 @@ for projection in projection_names:
 
 rcp_order_historical = ["RCP 2.6", "RCP 4.5", "RCP 6.0", "RCP 8.5"]
 
-for rcp_name in rcp_order_historical:
+# Create one 2 x 2 figure with a shared legend and common axis scales
+fig, axes = plt.subplots(
+    2, 2,
+    figsize=(15, 11),
+    sharex=True,
+    sharey=True
+)
+
+axes = axes.flatten()
+
+from matplotlib.lines import Line2D
+
+for ax, rcp_name in zip(axes, rcp_order_historical):
+
     rcp_models = rcp_groups_historical[rcp_name]
 
     if not rcp_models:
-        print(f"Warning: no projections found for {rcp_name}; skipping plot.")
+        ax.set_visible(False)
+        print(f"Warning: no projections found for {rcp_name}; skipping panel.")
         continue
 
     # Calculate ensemble statistics using only models assigned to this RCP
@@ -585,62 +599,160 @@ for rcp_name in rcp_order_historical:
     rcp_5th = rcp_anomaly.quantile(0.05, axis=1)
     rcp_95th = rcp_anomaly.quantile(0.95, axis=1)
 
-    fig, ax = plt.subplots(figsize=(12, 6))
-
-    plt.fill_between(
-        common_years, rcp_5th, rcp_95th,
-        color="lightgray", alpha=0.6,
-        label=f"{rcp_name} 5th–95th percentile"
+    # BCSD5 ensemble spread
+    ax.fill_between(
+        common_years,
+        rcp_5th,
+        rcp_95th,
+        color="lightgray",
+        alpha=0.6,
+        linewidth=0
     )
 
-    plt.plot(
-        common_years, rcp_mean,
-        color="black", linewidth=2,
-        label=f"{rcp_name} ensemble mean"
+    # BCSD5 ensemble mean
+    ax.plot(
+        common_years,
+        rcp_mean,
+        color="black",
+        linewidth=2
     )
 
-    plt.plot(
-        common_years, prism_comparison,
-        color="#e65715", linewidth=2,
-        label="PRISM observation"
+    # PRISM observation
+    ax.plot(
+        common_years,
+        prism_comparison,
+        color="#e65715",
+        linewidth=2
     )
 
-    # Linear trends for PRISM and this RCP's BCSD5 ensemble mean (°C/decade)
+    # Linear trends for PRISM and this RCP's BCSD5 ensemble mean
     prism_rcp_trend = np.polyfit(common_years, prism_comparison, 1)
     rcp_mean_trend = np.polyfit(common_years, rcp_mean, 1)
 
-    plt.plot(
+    ax.plot(
         common_years,
         np.polyval(prism_rcp_trend, common_years),
-        color="red", linestyle="--", linewidth=2,
-        label=f"PRISM linear trend ({prism_rcp_trend[0] * 10:.2f} °C/decade)"
+        color="red",
+        linestyle="--",
+        linewidth=2
     )
 
-    plt.plot(
+    ax.plot(
         common_years,
         np.polyval(rcp_mean_trend, common_years),
-        color="black", linestyle="--", linewidth=2,
-        label=f"{rcp_name} ensemble mean trend ({rcp_mean_trend[0] * 10:.2f} °C/decade)"
+        color="black",
+        linestyle="--",
+        linewidth=2
     )
 
-    plt.axhline(0, color="gray", linestyle="--", linewidth=1)
-    plt.xlabel("Water Year", fontsize=12)
-    plt.ylabel("Temperature Anomaly (°C)", fontsize=12)
-    plt.title(
-        f"PRISM vs BCSD5 Historical Temperature Anomalies – {rcp_name}",
-        fontsize=16, fontweight="bold"
+    ax.axhline(
+        0,
+        color="gray",
+        linestyle="--",
+        linewidth=1
     )
-    add_comparison_statistics(ax, common_years, prism_comparison, rcp_mean)
 
-    plt.legend()
-    plt.grid(alpha=0.3)
-    plt.tight_layout()
+    ax.set_title(
+        rcp_name,
+        fontsize=14,
+        fontweight="bold"
+    )
 
-    output_name = f"PRISM_vs_BCSD5_Historical_Anomaly_{rcp_name.replace(' ', '_')}.png"
-    plt.savefig(os.path.join(output_folder, output_name), dpi=300)
-    plt.show()
+    # Keep the same historical period and scale in all four panels
+    ax.set_xlim(common_years.min(), common_years.max())
+    ax.grid(alpha=0.3)
 
-    print(f"Saved RCP-specific historical comparison: {output_name}")
+    # Retain the existing statistics boxes for each RCP comparison
+    add_comparison_statistics(
+        ax,
+        common_years,
+        prism_comparison,
+        rcp_mean
+    )
+
+    print(
+        f"{rcp_name}: {len(rcp_models)} projections; "
+        f"PRISM trend = {prism_rcp_trend[0] * 10:.3f} °C/decade; "
+        f"BCSD5 trend = {rcp_mean_trend[0] * 10:.3f} °C/decade"
+    )
+
+# Shared axis labels
+# Move the x-axis title above the shared legend to prevent overlap.
+fig.supxlabel("Water Year", fontsize=14, y=0.145)
+fig.supylabel("Temperature Anomaly (°C)", fontsize=14)
+
+# One concise shared legend for the entire figure
+shared_legend = [
+    Line2D(
+        [0], [0],
+        color="lightgray",
+        linewidth=8,
+        alpha=0.8,
+        label="BCSD5 5th–95th percentile"
+    ),
+    Line2D(
+        [0], [0],
+        color="#e65715",
+        linewidth=2,
+        label="PRISM observation"
+    ),
+    Line2D(
+        [0], [0],
+        color="black",
+        linewidth=2,
+        label="BCSD5 mean"
+    ),
+    Line2D(
+        [0], [0],
+        color="red",
+        linestyle="--",
+        linewidth=2,
+        label="PRISM trend"
+    ),
+    Line2D(
+        [0], [0],
+        color="black",
+        linestyle="--",
+        linewidth=2,
+        label="BCSD5 mean trend"
+    )
+]
+
+fig.legend(
+    handles=shared_legend,
+    loc="lower center",
+    ncol=3,
+    fontsize=11,
+    frameon=True,
+    handlelength=2.0,
+    handletextpad=0.8,
+    columnspacing=1.2,
+    borderpad=0.4,
+    labelspacing=0.5,
+    bbox_to_anchor=(0.5, 0.08)
+)
+
+fig.suptitle(
+    "PRISM vs BCSD5 Historical Temperature Anomalies by RCP",
+    fontsize=16,
+    fontweight="bold",
+    y=0.98
+)
+
+# Reserve a dedicated bottom margin for the x-axis title and legend.
+plt.tight_layout(rect=[0.03, 0.15, 1, 0.95])
+
+output_name = "PRISM_vs_BCSD5_Historical_Anomalies_4Panel.png"
+
+plt.savefig(
+    os.path.join(output_folder, output_name),
+    dpi=300,
+    bbox_inches="tight"
+)
+
+plt.show()
+
+print(f"Saved combined four-panel historical comparison: {output_name}")
 
 
 # ============================================================
@@ -1069,12 +1181,12 @@ for ax, rcp_name in zip(axes, rcp_order):
 
 fig.supxlabel(
     "Water Year",
-    fontsize=13
+    fontsize=15
 )
 
 fig.supylabel(
     "Percentage of Models Exceeding Threshold (%)",
-    fontsize=13
+    fontsize=15
 )
 
 
@@ -1215,8 +1327,8 @@ plt.legend(handles=threshold_legend, loc="upper center", title="Temperature thre
 # Formatting
 # ------------------------------------------------------------
 
-plt.xlabel("Water Year", fontsize=12)
-plt.ylabel("Projections Exceeding Threshold (%)", fontsize=12)
+plt.xlabel("Water Year", fontsize=15)
+plt.ylabel("Projections Exceeding Threshold (%)", fontsize=15)
 
 plt.title(
     "Future Exceedance of Temperature Thresholds",
