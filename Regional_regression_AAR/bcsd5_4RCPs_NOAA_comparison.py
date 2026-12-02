@@ -1,6 +1,7 @@
 # ============================================================
 # NOAA RECTANGLE vs BCSD5 RCP-SPECIFIC COMPARISON
 # Period: 1950-1999
+# BCSD5 is mean-bias calibrated to the NOAA 1950-1999 baseline.
 #
 # For each RCP (2.6, 4.5, 6.0, 8.5), compare NOAA regional
 # rectangle observations with the RCP-specific BCSD5 ensemble mean.
@@ -449,20 +450,21 @@ def plot_timeseries(data, period_name, rcp_key, stats, rect_trend, bcsd5_trend, 
 def plot_scatter(data, period_name, rcp_key, stats, outdir):
     fig, ax = plt.subplots(figsize=(7, 7))
 
-    ax.scatter(
-        data["Rectangle_C"], data["BCSD5_C"],
-        s=45, color=NOAA_COLOR, alpha=0.7, edgecolors="none"
-    )
+    x_anom = data["Rectangle_anomaly"]
+    y_anom = data["BCSD5_anomaly"]
+    ax.scatter(x_anom, y_anom, s=45, color=NOAA_COLOR,
+               alpha=0.7, edgecolors="none")
 
-    reg = linregress(data["Rectangle_C"], data["BCSD5_C"])
-    xx = np.linspace(data["Rectangle_C"].min(), data["Rectangle_C"].max(), 100)
-    ax.plot(xx, reg.intercept + reg.slope * xx, color=REGRESSION_COLOR, linewidth=2,
+    reg = linregress(x_anom, y_anom)
+    xx = np.linspace(x_anom.min(), x_anom.max(), 100)
+    ax.plot(xx, reg.intercept + reg.slope * xx,
+            color=REGRESSION_COLOR, linewidth=2,
             label="Linear regression")
 
-    lower = min(data["Rectangle_C"].min(), data["BCSD5_C"].min())
-    upper = max(data["Rectangle_C"].max(), data["BCSD5_C"].max())
-    ax.plot([lower, upper], [lower, upper], linestyle="--", color=ONE_TO_ONE_COLOR,
-            linewidth=1.5, label="1:1 line")
+    lower = min(x_anom.min(), y_anom.min())
+    upper = max(x_anom.max(), y_anom.max())
+    ax.plot([lower, upper], [lower, upper], linestyle="--",
+            color=ONE_TO_ONE_COLOR, linewidth=1.5, label="1:1 line")
 
     stat_text = (
         f"N = {stats['N']}\n"
@@ -471,23 +473,18 @@ def plot_scatter(data, period_name, rcp_key, stats, outdir):
         f"p = {stats['Correlation_p']:.3g}\n"
         f"RMSE = {stats['RMSE_C']:.2f} °C"
     )
-    ax.text(
-        0.03, 0.97, stat_text, transform=ax.transAxes,
-        va="top", ha="left", fontsize=10,
-        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", alpha=0.85)
-    )
+    ax.text(0.03, 0.97, stat_text, transform=ax.transAxes,
+            va="top", ha="left", fontsize=10,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="white", alpha=0.85))
 
     ax.set_title(f"{RCP_MAP[rcp_key]}: {period_name}", fontsize=13, fontweight="bold")
-    ax.set_xlabel("NOAA rectangle temperature (°C)")
-    ax.set_ylabel(f"BCSD5 {RCP_MAP[rcp_key]} temperature (°C)")
+    ax.set_xlabel("NOAA temperature anomaly (°C)")
+    ax.set_ylabel(f"Calibrated BCSD5 {RCP_MAP[rcp_key]} temperature anomaly (°C)")
     ax.grid(True, alpha=0.3)
     ax.legend()
     plt.tight_layout()
-
-    plt.savefig(
-        outdir / f"{period_name.replace('-', '_')}_scatter.png",
-        dpi=300, bbox_inches="tight"
-    )
+    plt.savefig(outdir / f"{period_name.replace('-', '_')}_scatter.png",
+                dpi=300, bbox_inches="tight")
     plt.close()
 
 
@@ -603,19 +600,23 @@ def plot_composite_3panel(data, period_name, rcp_key, stats,
     )
 
     # ---------------- Scatter panel ----------------
+    # Scatter plot uses anomalies relative to the shared NOAA 1950-1999 baseline
+    x_anom = data["Rectangle_anomaly"]
+    y_anom = data["BCSD5_anomaly"]
+
     ax_scatter.scatter(
-        data["Rectangle_C"], data["BCSD5_C"],
+        x_anom, y_anom,
         s=45, color=NOAA_COLOR, alpha=0.7, edgecolors="none"
     )
-    reg = linregress(data["Rectangle_C"], data["BCSD5_C"])
-    xx = np.linspace(data["Rectangle_C"].min(), data["Rectangle_C"].max(), 100)
+    reg = linregress(x_anom, y_anom)
+    xx = np.linspace(x_anom.min(), x_anom.max(), 100)
     ax_scatter.plot(
         xx, reg.intercept + reg.slope * xx,
         color=REGRESSION_COLOR, linewidth=2, label="Linear regression"
     )
 
-    lower = min(data["Rectangle_C"].min(), data["BCSD5_C"].min())
-    upper = max(data["Rectangle_C"].max(), data["BCSD5_C"].max())
+    lower = min(x_anom.min(), y_anom.min())
+    upper = max(x_anom.max(), y_anom.max())
     ax_scatter.plot(
         [lower, upper], [lower, upper],
         linestyle="--", color=ONE_TO_ONE_COLOR,
@@ -636,8 +637,8 @@ def plot_composite_3panel(data, period_name, rcp_key, stats,
                   edgecolor="grey", alpha=0.9)
     )
     ax_scatter.set_title("NOAA rectangle vs BCSD5", fontweight="bold")
-    ax_scatter.set_xlabel("NOAA rectangle temperature (°C)")
-    ax_scatter.set_ylabel(f"BCSD5 {RCP_MAP[rcp_key]} temperature (°C)")
+    ax_scatter.set_xlabel("NOAA temperature anomaly (°C)")
+    ax_scatter.set_ylabel(f"Calibrated BCSD5 {RCP_MAP[rcp_key]} temperature anomaly (°C)")
     ax_scatter.grid(True, alpha=0.3)
     ax_scatter.legend(loc="center right", fontsize=9, framealpha=0.9)
 
@@ -665,7 +666,7 @@ def plot_composite_3panel(data, period_name, rcp_key, stats,
     ax_diff.legend(loc="upper left", fontsize=9, framealpha=0.9)
 
     fig.suptitle(
-        f"{RCP_MAP[rcp_key]} | {period_name} | {START_YEAR}–{END_YEAR}",
+        f"{RCP_MAP[rcp_key]} | {period_name} | NOAA {START_YEAR}–{END_YEAR} Baseline",
         fontsize=17, fontweight="bold", y=0.98
     )
 
@@ -673,6 +674,183 @@ def plot_composite_3panel(data, period_name, rcp_key, stats,
     outdir.mkdir(parents=True, exist_ok=True)
     fname = f"{rcp_key}_{period_name.replace('-', '_').replace(' ', '_')}_3panel.png"
     fig.savefig(outdir / fname, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_water_year_4panel(all_data, outdir):
+    """Plot the Water Year temperature-anomaly time series for all four RCPs."""
+
+    rcp_order = ["rcp26", "rcp45", "rcp60", "rcp85"]
+    rcp_titles = {"rcp26": "RCP 2.6", "rcp45": "RCP 4.5",
+                  "rcp60": "RCP 6.0", "rcp85": "RCP 8.5"}
+
+    water_year_data = {
+        rcp: all_data[
+            (all_data["RCP_key"] == rcp) &
+            (all_data["Period"] == "Water Year")
+        ].sort_values("Year")
+        for rcp in rcp_order
+    }
+
+    if any(df.empty for df in water_year_data.values()):
+        missing = [rcp_titles[r] for r, df in water_year_data.items() if df.empty]
+        print(f"Skipping Water Year 4-panel figure; missing data for: {missing}")
+        return
+
+    fig, axes = plt.subplots(2, 2, figsize=(15, 10), sharex=True, sharey=True)
+    axes = axes.flatten()
+
+    for ax, rcp in zip(axes, rcp_order):
+        data = water_year_data[rcp]
+        years = data["Year"]
+
+        ax.plot(years, data["Rectangle_anomaly"],
+                color=NOAA_COLOR, marker="o", markersize=3,
+                linewidth=1.5, label="NOAA observation")
+        ax.plot(years, data["BCSD5_anomaly"],
+                color=BCSD5_COLOR, marker="o", markersize=3,
+                linewidth=1.5, label=f"BCSD5 {rcp_titles[rcp]}")
+
+        noaa_reg = linregress(years, data["Rectangle_anomaly"])
+        bcsd_reg = linregress(years, data["BCSD5_anomaly"])
+
+        # Relationship between NOAA and calibrated BCSD5 anomalies
+        comparison_reg = linregress(
+            data["Rectangle_anomaly"],
+            data["BCSD5_anomaly"]
+        )
+        correlation_text = (
+            f"N = {len(data)}\n"
+            f"r = {comparison_reg.rvalue:.3f}\n"
+            f"R² = {comparison_reg.rvalue ** 2:.3f}\n"
+            f"p = {comparison_reg.pvalue:.3g}"
+        )
+        ax.text(
+            0.98, 0.97, correlation_text,
+            transform=ax.transAxes,
+            ha="right", va="top", fontsize=9,
+            bbox=dict(
+                boxstyle="round,pad=0.3",
+                facecolor="white", edgecolor="grey", alpha=0.9
+            )
+        )
+
+        ax.plot(years, noaa_reg.intercept + noaa_reg.slope * years,
+                color=NOAA_COLOR, linestyle="--", linewidth=1.8,
+                label=f"NOAA trend ({noaa_reg.slope * 10:.2f} °C/decade)")
+        ax.plot(years, bcsd_reg.intercept + bcsd_reg.slope * years,
+                color=BCSD5_COLOR, linestyle="--", linewidth=1.8,
+                label=f"BCSD5 trend ({bcsd_reg.slope * 10:.2f} °C/decade)")
+
+        ax.axhline(0, color="grey", linestyle="--", linewidth=0.9)
+        ax.set_title(rcp_titles[rcp], fontsize=13, fontweight="bold")
+        ax.set_xlabel("Year")
+        ax.set_ylabel("Temperature anomaly (°C)")
+        ax.grid(True, alpha=0.3)
+        ax.legend(loc="upper left", fontsize=8, framealpha=0.9)
+
+    fig.suptitle(
+        f"Water Year | NOAA {START_YEAR}–{END_YEAR} Baseline",
+        fontsize=17, fontweight="bold", y=0.99
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    outdir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(outdir / "Water_Year_4RCPs_NOAA_1950_1999_Baseline.png",
+                dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+
+def plot_water_year_scatter_4panel(all_data, outdir):
+    """Create a 2x2 scatter-plot comparison of NOAA and calibrated BCSD5 Water Year anomalies."""
+
+    rcp_order = ["rcp26", "rcp45", "rcp60", "rcp85"]
+    rcp_titles = {
+        "rcp26": "RCP 2.6", "rcp45": "RCP 4.5",
+        "rcp60": "RCP 6.0", "rcp85": "RCP 8.5"
+    }
+
+    water_year_data = {
+        rcp: all_data[
+            (all_data["RCP_key"] == rcp) &
+            (all_data["Period"] == "Water Year")
+        ].dropna(subset=["Rectangle_anomaly", "BCSD5_anomaly"]).sort_values("Year")
+        for rcp in rcp_order
+    }
+
+    if any(df.empty for df in water_year_data.values()):
+        missing = [rcp_titles[r] for r, df in water_year_data.items() if df.empty]
+        print(f"Skipping Water Year scatter 4-panel figure; missing data for: {missing}")
+        return
+
+    # Use common axis limits across all four panels for direct visual comparison.
+    all_x = pd.concat([df["Rectangle_anomaly"] for df in water_year_data.values()])
+    all_y = pd.concat([df["BCSD5_anomaly"] for df in water_year_data.values()])
+    lower = min(all_x.min(), all_y.min())
+    upper = max(all_x.max(), all_y.max())
+    padding = (upper - lower) * 0.06 if upper > lower else 0.1
+    axis_min, axis_max = lower - padding, upper + padding
+
+    fig, axes = plt.subplots(2, 2, figsize=(13, 11), sharex=True, sharey=True)
+    axes = axes.flatten()
+
+    for ax, rcp in zip(axes, rcp_order):
+        data = water_year_data[rcp]
+        x = data["Rectangle_anomaly"]
+        y = data["BCSD5_anomaly"]
+
+        ax.scatter(
+            x, y, s=45, color=NOAA_COLOR, alpha=0.7, edgecolors="none"
+        )
+
+        comparison_reg = linregress(x, y)
+        xx = np.linspace(axis_min, axis_max, 100)
+        ax.plot(
+            xx,
+            comparison_reg.intercept + comparison_reg.slope * xx,
+            color=REGRESSION_COLOR, linewidth=2, label="Linear regression"
+        )
+        ax.plot(
+            [axis_min, axis_max], [axis_min, axis_max],
+            linestyle="--", color=ONE_TO_ONE_COLOR,
+            linewidth=1.5, label="1:1 line"
+        )
+
+        # Correlation statistics; N is intentionally omitted.
+        stat_text = (
+            f"r = {comparison_reg.rvalue:.3f}\n"
+            f"R² = {comparison_reg.rvalue ** 2:.3f}\n"
+            f"p = {comparison_reg.pvalue:.3g}"
+        )
+        ax.text(
+            0.03, 0.97, stat_text, transform=ax.transAxes,
+            va="top", ha="left", fontsize=10,
+            bbox=dict(
+                boxstyle="round,pad=0.3", facecolor="white",
+                edgecolor="grey", alpha=0.9
+            )
+        )
+
+        ax.set_title(rcp_titles[rcp], fontsize=13, fontweight="bold")
+        ax.set_xlim(axis_min, axis_max)
+        ax.set_ylim(axis_min, axis_max)
+        ax.set_xlabel("NOAA temperature anomaly (°C)")
+        ax.set_ylabel(
+            f"Calibrated BCSD5 {rcp_titles[rcp]} temperature anomaly (°C)"
+        )
+        ax.grid(True, alpha=0.3)
+        ax.legend(loc="center right", fontsize=8, framealpha=0.9)
+
+    fig.suptitle(
+        f"Water Year | NOAA {START_YEAR}–{END_YEAR} Baseline",
+        fontsize=17, fontweight="bold", y=0.99
+    )
+    fig.tight_layout(rect=[0, 0, 1, 0.96])
+    outdir.mkdir(parents=True, exist_ok=True)
+    fig.savefig(
+        outdir / "Water_Year_4RCPs_NOAA_BCSD5_anomaly_scatter_4panel.png",
+        dpi=300, bbox_inches="tight"
+    )
     plt.close(fig)
 
 
@@ -740,16 +918,45 @@ for rcp_key, rcp_label in RCP_MAP.items():
             print(f"No matched records for {rcp_key} / {period_name}")
             continue
 
-        # Anomalies use the matched 1950-1999 period mean for each dataset
-        matched["Rectangle_anomaly"] = (
-            matched["Rectangle_C"] - matched["Rectangle_C"].mean()
-        )
-        matched["BCSD5_anomaly"] = (
-            matched["BCSD5_C"] - matched["BCSD5_C"].mean()
+        # ========================================================
+        # CALIBRATE BCSD5 TO THE NOAA 1950-1999 BASELINE
+        # ========================================================
+        # Use the same matched years for both datasets so that the
+        # calibration is based on directly comparable observations.
+        # Calibration is performed separately for each RCP and period.
+
+        # Preserve the uncalibrated BCSD5 ensemble mean
+        matched["BCSD5_raw_C"] = matched["BCSD5_C"]
+
+        # Calculate the 1950-1999 baseline means over matched years
+        noaa_baseline = matched["Rectangle_C"].mean()
+        bcsd5_baseline = matched["BCSD5_raw_C"].mean()
+
+        # Additive mean-bias correction
+        historical_bias = bcsd5_baseline - noaa_baseline
+        matched["BCSD5_C"] = (
+            matched["BCSD5_raw_C"] - historical_bias
         )
 
+        # Both anomaly series now use the NOAA 1950-1999 baseline
+        matched["Rectangle_anomaly"] = (
+            matched["Rectangle_C"] - noaa_baseline
+        )
+        matched["BCSD5_anomaly"] = (
+            matched["BCSD5_C"] - noaa_baseline
+        )
+
+        # Difference is calculated after BCSD5 calibration
         matched["Difference"] = (
             matched["Rectangle_C"] - matched["BCSD5_C"]
+        )
+
+        print(f"NOAA baseline: {noaa_baseline:.3f} °C")
+        print(f"Raw BCSD5 baseline: {bcsd5_baseline:.3f} °C")
+        print(f"BCSD5 historical bias (raw - NOAA): {historical_bias:.3f} °C")
+        print(
+            f"Calibrated BCSD5 baseline: "
+            f"{matched['BCSD5_C'].mean():.3f} °C"
         )
 
         rect_trend = calculate_trend(matched, "Rectangle_C")
@@ -783,6 +990,10 @@ for rcp_key, rcp_label in RCP_MAP.items():
             "N_models": len(rcp_model_dict[rcp_key]),
             "Period": period_name,
             "N_years": len(matched),
+            "NOAA_1950_1999_baseline_C": noaa_baseline,
+            "BCSD5_raw_1950_1999_baseline_C": bcsd5_baseline,
+            "BCSD5_historical_bias_raw_minus_NOAA_C": historical_bias,
+            "BCSD5_calibrated_1950_1999_baseline_C": matched["BCSD5_C"].mean(),
 
             "NOAA_trend_C_per_decade": rect_trend["Slope_C_per_decade"],
             "NOAA_trend_R2": rect_trend["R_squared"],
@@ -810,7 +1021,11 @@ for rcp_key, rcp_label in RCP_MAP.items():
 
         all_results.append(result)
         all_matched_data.append(
-            matched.assign(RCP=rcp_label, Period=period_name)
+            matched.assign(
+                RCP=rcp_label,
+                RCP_key=rcp_key,
+                Period=period_name
+            )
         )
 
         print(f"N = {len(matched)}")
@@ -842,9 +1057,22 @@ results_df.to_csv(
 )
 
 if all_matched_data:
-    pd.concat(all_matched_data, ignore_index=True).to_csv(
+    combined_matched = pd.concat(all_matched_data, ignore_index=True)
+    combined_matched.to_csv(
         OUTPUT_DIR / "NOAA_BCSD5_RCP_all_matched_data.csv",
         index=False
+    )
+
+    # Separate 4-panel figure containing only the Water Year time-series panels
+    plot_water_year_4panel(
+        combined_matched,
+        OUTPUT_DIR / "Water_Year_4RCPs_4panel"
+    )
+
+    # Separate 4-panel scatter figure: NOAA vs calibrated BCSD5 Water Year anomalies
+    plot_water_year_scatter_4panel(
+        combined_matched,
+        OUTPUT_DIR / "Water_Year_4RCPs_scatter_4panel"
     )
 
 # Combined model counts
