@@ -1,0 +1,37 @@
+RCP,Threshold,Method,Crossing year
+RCP 2.6,-0.466°C,10 consecutive years,1999.0
+RCP 2.6,-0.466°C,Permanent exceedance (never falls below 60% again),1999.0
+RCP 2.6,-0.466°C,7-year smoothed exceedance percentage,1998.0
+RCP 2.6,+0.351°C,10 consecutive years,2023.0
+RCP 2.6,+0.351°C,Permanent exceedance (never falls below 60% again),2023.0
+RCP 2.6,+0.351°C,7-year smoothed exceedance percentage,2017.0
+RCP 2.6,+1.168°C,10 consecutive years,
+RCP 2.6,+1.168°C,Permanent exceedance (never falls below 60% again),
+RCP 2.6,+1.168°C,7-year smoothed exceedance percentage,
+RCP 4.5,-0.466°C,10 consecutive years,1996.0
+RCP 4.5,-0.466°C,Permanent exceedance (never falls below 60% again),1996.0
+RCP 4.5,-0.466°C,7-year smoothed exceedance percentage,1997.0
+RCP 4.5,+0.351°C,10 consecutive years,2029.0
+RCP 4.5,+0.351°C,Permanent exceedance (never falls below 60% again),2029.0
+RCP 4.5,+0.351°C,7-year smoothed exceedance percentage,2021.0
+RCP 4.5,+1.168°C,10 consecutive years,2051.0
+RCP 4.5,+1.168°C,Permanent exceedance (never falls below 60% again),2051.0
+RCP 4.5,+1.168°C,7-year smoothed exceedance percentage,2049.0
+RCP 6.0,-0.466°C,10 consecutive years,1998.0
+RCP 6.0,-0.466°C,Permanent exceedance (never falls below 60% again),1998.0
+RCP 6.0,-0.466°C,7-year smoothed exceedance percentage,1988.0
+RCP 6.0,+0.351°C,10 consecutive years,2029.0
+RCP 6.0,+0.351°C,Permanent exceedance (never falls below 60% again),2029.0
+RCP 6.0,+0.351°C,7-year smoothed exceedance percentage,2027.0
+RCP 6.0,+1.168°C,10 consecutive years,2063.0
+RCP 6.0,+1.168°C,Permanent exceedance (never falls below 60% again),2063.0
+RCP 6.0,+1.168°C,7-year smoothed exceedance percentage,2061.0
+RCP 8.5,-0.466°C,10 consecutive years,1996.0
+RCP 8.5,-0.466°C,Permanent exceedance (never falls below 60% again),1996.0
+RCP 8.5,-0.466°C,7-year smoothed exceedance percentage,1997.0
+RCP 8.5,+0.351°C,10 consecutive years,2022.0
+RCP 8.5,+0.351°C,Permanent exceedance (never falls below 60% again),2022.0
+RCP 8.5,+0.351°C,7-year smoothed exceedance percentage,2020.0
+RCP 8.5,+1.168°C,10 consecutive years,2038.0
+RCP 8.5,+1.168°C,Permanent exceedance (never falls below 60% again),2038.0
+RCP 8.5,+1.168°C,7-year smoothed exceedance percentage,2038.0
