@@ -31,12 +31,13 @@ glacier_columns = {
     "Jefferson Park Glacier": "Jefferson_AAR_interp"
 }
 
+# Colour-blind-friendly palette (Okabe-Ito scheme)
 colors = {
     "Hayden Glacier": "#0072B2",
     "Collier Glacier": "#E69F00",
     "Eliot Glacier": "#009E73",
     "Reid Glacier": "#CC79A7",
-    "Jefferson Park Glacier": "#333333"
+    "Jefferson Park Glacier": "#D55E00"
 }
 
 

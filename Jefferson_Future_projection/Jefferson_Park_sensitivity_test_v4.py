@@ -670,7 +670,7 @@ print("\nHistorical comparison completed!")
 
 thresholds = {
     "Low threshold (-0.466°C)": -0.466,
-    "Primary threshold (+0.351°C)": 0.351,
+    "Central threshold (+0.351°C)": 0.351,
     "High threshold (+1.168°C)": 1.168
 }
 
@@ -1398,7 +1398,7 @@ for ax, rcp_name in zip(axes, rcp_order):
         if missing_labels:
             short_names = {
                 lower_threshold_label: "Low",
-                primary_threshold_label: "Primary",
+                primary_threshold_label: "Central",
                 higher_threshold_label: "High"
             }
             missing_text = ", ".join(
@@ -1469,7 +1469,7 @@ legend_handles = [
         linestyle="None",
         markerfacecolor="white",
         markersize=7,
-        label="Primary temperature threshold (+0.351°C)"
+        label="Central temperature threshold (+0.351°C)"
     ),
     Line2D(
         [0], [0],
