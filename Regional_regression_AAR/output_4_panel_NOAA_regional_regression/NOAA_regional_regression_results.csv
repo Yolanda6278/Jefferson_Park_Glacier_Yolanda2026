@@ -1,0 +1,5 @@
+Climate_Variable,Climate_Key,N_Glacier_Year_Observations,N_Glaciers,N_Years,Slope,Intercept,R_squared,p_value,Slope_SE,First_Year,Last_Year,Matched_Data
+May-October average temperature,May_Oct_Temperature,200,5,41,-0.1417306266668477,0.3825935603228606,0.2623409624160422,9.024647721914056e-15,0.016889853879302502,1985,2026,May_Oct_Temperature_matched_data.csv
+November-October average temperature,Nov_Oct_Temperature,200,5,41,-0.14328520457893518,0.37717374402771364,0.2525191889996665,3.404933791533477e-14,0.017519495025732777,1985,2026,Nov_Oct_Temperature_matched_data.csv
+WYA average temperature,Oct_Sep_Temperature,200,5,41,-0.14298034060912285,0.37733591360635355,0.24620509301413213,7.926173272873515e-14,0.017779593007708185,1985,2026,Oct_Sep_Temperature_matched_data.csv
+November-April precipitation,Nov_Apr_Precipitation,200,5,41,0.00023077090325770205,0.019712511019693124,0.1347402139177526,8.970901108653265e-08,4.155976646412914e-05,1985,2026,Nov_Apr_Precipitation_matched_data.csv

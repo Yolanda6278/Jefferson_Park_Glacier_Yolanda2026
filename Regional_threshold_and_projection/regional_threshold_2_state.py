@@ -467,9 +467,9 @@ threshold_table = pd.DataFrame(
     },
     index=[
         "Mean (x̄)",
-        "Standard deviation (σ)",
-        "x̄ + σ",
-        "x̄ − σ",
+        "Standard deviation (s)",
+        "x̄ + s",
+        "x̄ − s",
     ]
 )
 

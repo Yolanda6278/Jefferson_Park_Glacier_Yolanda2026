@@ -560,7 +560,7 @@ threshold_table_df = pd.DataFrame(
         threshold_columns[0]: threshold_stats[0],
         threshold_columns[1]: threshold_stats[1]
     },
-    index=["Mean (x̄)", "Standard deviation (σ)", "x̄ + σ", "x̄ − σ"]
+    index=["Mean (x̄)", "Standard deviation (s)", "x̄ + s", "x̄ − s"]
 )
 
 print("\\nTemperature threshold table (WYA anomaly relative to 1991-2020):")
